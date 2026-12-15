@@ -6,13 +6,14 @@ import {
   Square,
   RefreshCw,
   HelpCircle,
-  Sparkles,
+  Tag,
   ChevronDown,
   Check,
   Plus,
   Trash2,
   AlertCircle,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { CurrencyType, formatPrice, CURRENCY_DETAILS } from '../utils/currency';
 
 export interface PriceState {
@@ -430,28 +431,47 @@ export default function ShoppingListView({
     [prices]
   );
 
-  return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="font-sans text-sm font-extrabold text-slate-800 flex items-center gap-2">
-            <ShoppingBag size={16} className="text-emerald-600" />
-            Grocery List
-          </h3>
+  const totalListItems = consolidatedIngredients.length + customItems.length;
+  const checkedItemCount = useMemo(() => {
+    let count = 0;
+    consolidatedIngredients.forEach((g) => {
+      if (groceryRecords[g.key]?.checked) count++;
+    });
+    customItems.forEach((c) => {
+      if (c.checked) count++;
+    });
+    return count;
+  }, [consolidatedIngredients, customItems, groceryRecords]);
 
-          <div className="relative mt-2">
+  return (
+    <div className="space-y-7 animate-fade-in">
+      {/* Swiss Bistro Pantry Header */}
+      <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-[#FAF4E8] border-[1.5px] border-[#1C1512] flex items-center justify-center text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.15)]">
+            <ShoppingBag size={18} />
+          </div>
+          <div>
+            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight">
+              Consolidated Grocery List
+            </h3>
+            <p className="font-sans text-xs text-[#4B4039] mt-0.5">
+              Quantities roll up automatically from your 7-day meal schedule.
+            </p>
+          </div>
+
+          <div className="relative">
             <button
               id="currency-converter-btn"
               type="button"
               onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-              className="flex items-center gap-2 bg-white border border-slate-200 hover:border-emerald-200 px-3 py-1.5 rounded-lg font-sans text-xs font-bold text-slate-700 transition cursor-pointer shadow-xs"
+              className="flex items-center gap-2 bg-[#FAF4E8] border-[1.5px] border-[#1C1512] hover:bg-[#F9EBE8] hover:border-[#B82925] px-3.5 py-2 rounded-xl font-sans text-xs font-bold text-[#1C1512] transition cursor-pointer shadow-[2px_2px_0_rgba(28,21,18,0.14)]"
             >
               <span className="text-xs shrink-0">{CURRENCY_DETAILS[currency]?.flag}</span>
               <span>{CURRENCY_DETAILS[currency]?.label || currency}</span>
               <ChevronDown
-                size={11}
-                className={`text-slate-400 transition-transform duration-200 shrink-0 ${
+                size={12}
+                className={`text-[#5C4F46] transition-transform duration-200 shrink-0 ${
                   isCurrencyDropdownOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -460,8 +480,8 @@ export default function ShoppingListView({
             {isCurrencyDropdownOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setIsCurrencyDropdownOpen(false)} />
-                <div className="absolute left-0 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-lg z-50 animate-fade-in">
-                  <div className="px-2.5 py-1.5 border-b border-slate-100 text-[9px] uppercase font-bold text-slate-400 tracking-wider">
+                <div className="absolute left-0 mt-2 w-56 rounded-xl border-[1.5px] border-[#1C1512] bg-[#FFFDF9] p-1.5 shadow-[4px_4px_0_rgba(28,21,18,0.16)] z-50 animate-fade-in">
+                  <div className="px-3 py-1.5 border-b border-[#1C1512]/12 font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                     Select Currency
                   </div>
                   <div className="space-y-0.5 max-h-60 overflow-y-auto mt-1">
@@ -476,22 +496,22 @@ export default function ShoppingListView({
                             setCurrency(key);
                             setIsCurrencyDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left font-sans text-xs transition-colors cursor-pointer ${
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left font-sans text-xs transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-emerald-50 text-emerald-800 font-semibold'
-                              : 'text-slate-600 hover:bg-slate-50'
+                              ? 'bg-[#F9EBE8] text-[#B82925] font-bold'
+                              : 'text-[#4B4039] hover:bg-[#FAF4E8]'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-xs">{config.flag}</span>
                             <div>
                               <div className="font-bold leading-none">{config.label}</div>
-                              <div className="text-[9px] text-slate-400 mt-0.5 font-normal">
+                              <div className="text-[10px] text-[#78685B] mt-0.5 font-normal">
                                 {config.name}
                               </div>
                             </div>
                           </div>
-                          {isSelected && <Check size={11} className="text-emerald-600 shrink-0" />}
+                          {isSelected && <Check size={12} className="text-[#B82925] shrink-0" />}
                         </button>
                       );
                     })}
@@ -502,39 +522,51 @@ export default function ShoppingListView({
           </div>
         </div>
 
-        {(consolidatedIngredients.length > 0 || customItems.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={autoPriceAll}
-              disabled={isPricingAll}
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700/20 px-3 py-1.5 rounded-lg font-sans text-xs font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
-            >
-              <Sparkles size={11} className={isPricingAll ? 'animate-spin' : ''} />
-              {isPricingAll ? 'Updating Market...' : 'Update Market Prices'}
-            </button>
-            <button
-              type="button"
-              onClick={onResetChecks}
-              className="flex items-center gap-1 hover:bg-emerald-100/50 bg-white/80 border border-emerald-200/60 px-3 py-1.5 rounded-lg font-sans text-xs font-semibold text-slate-700 transition cursor-pointer"
-            >
-              <RefreshCw size={11} className="text-emerald-600" />
-              Reset Checks
-            </button>
+        <div className="flex flex-col sm:items-end gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-[11px] font-semibold text-[#4B4039]">
+            <span>
+              {checkedItemCount} / {totalListItems} checked
+            </span>
+            {totalBasketCost > 0 && (
+              <span className="text-[#245940] font-bold">
+                · {formatPrice(totalBasketCost, currency, exchangeRates)}
+              </span>
+            )}
           </div>
-        )}
+
+          {(consolidatedIngredients.length > 0 || customItems.length > 0) && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={autoPriceAll}
+                disabled={isPricingAll}
+                className="flex items-center gap-1.5 bg-[#B82925] hover:bg-[#1C1512] border-[1.5px] border-[#1C1512] text-[#FFFDF9] px-4 py-2 rounded-xl font-sans text-xs font-bold shadow-[2.5px_2.5px_0_#1C1512] transition cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+              >
+                <RefreshCw size={12} className={isPricingAll ? 'animate-spin' : ''} />
+                {isPricingAll ? 'Updating Market...' : 'Update Market Prices'}
+              </button>
+              <button
+                type="button"
+                onClick={onResetChecks}
+                className="flex items-center gap-1.5 bg-[#FFFDF9] hover:bg-[#FAF4E8] border-[1.5px] border-[#1C1512] px-4 py-2 rounded-xl font-sans text-xs font-bold text-[#1C1512] transition cursor-pointer whitespace-nowrap shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.14)]"
+              >
+                Reset Checks
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto space-y-4">
+      <div className="max-w-3xl mx-auto space-y-5">
         {/* Quick-Add Extra Grocery Staple */}
         <form
           onSubmit={handleAddCustomItem}
-          className="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs flex flex-col sm:flex-row items-end gap-3"
+          className="bg-[#FFFDF9] border-[1.5px] border-[#1C1512]/80 p-5 rounded-2xl shadow-[4px_4px_0_rgba(28,21,18,0.1)] flex flex-col sm:flex-row items-end gap-3"
         >
-          <div className="flex-1 w-full space-y-1">
+          <div className="flex-1 w-full space-y-1.5">
             <label
               htmlFor="custom-grocery-name"
-              className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+              className="block font-mono text-[10px] font-bold text-[#78685B] uppercase tracking-wider"
             >
               Add Custom Staple
             </label>
@@ -548,14 +580,14 @@ export default function ShoppingListView({
                 if (formNotice) setFormNotice('');
               }}
               placeholder="e.g. Fresh Milk, Olive Oil, Brown Eggs..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition"
+              className="w-full bg-[#FAF4E8] border-[1.5px] border-[#1C1512]/20 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1512] placeholder-[#78685B] focus:outline-none focus:border-[#B82925] focus:bg-[#FFFDF9] transition"
             />
           </div>
 
-          <div className="w-full sm:w-20 space-y-1">
+          <div className="w-full sm:w-20 space-y-1.5">
             <label
               htmlFor="custom-grocery-amt"
-              className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+              className="block font-mono text-[10px] font-bold text-[#78685B] uppercase tracking-wider"
             >
               Qty
             </label>
@@ -565,14 +597,14 @@ export default function ShoppingListView({
               maxLength={40}
               value={newItemAmount}
               onChange={(e) => setNewItemAmount(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 text-xs text-center text-slate-800 font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition"
+              className="w-full bg-[#FAF4E8] border-[1.5px] border-[#1C1512]/20 rounded-xl px-2 py-2.5 text-xs text-center text-[#1C1512] font-mono tabular-nums focus:outline-none focus:border-[#B82925] focus:bg-[#FFFDF9] transition"
             />
           </div>
 
-          <div className="w-full sm:w-24 space-y-1">
+          <div className="w-full sm:w-24 space-y-1.5">
             <label
               htmlFor="custom-grocery-unit"
-              className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+              className="block font-mono text-[10px] font-bold text-[#78685B] uppercase tracking-wider"
             >
               Unit
             </label>
@@ -582,14 +614,14 @@ export default function ShoppingListView({
               maxLength={40}
               value={newItemUnit}
               onChange={(e) => setNewItemUnit(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 text-xs text-center text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition"
+              className="w-full bg-[#FAF4E8] border-[1.5px] border-[#1C1512]/20 rounded-xl px-2 py-2.5 text-xs text-center text-[#1C1512] focus:outline-none focus:border-[#B82925] focus:bg-[#FFFDF9] transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={!newItemName.trim()}
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-sans text-xs font-semibold py-2 px-4 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer h-[34px] shrink-0"
+            className="w-full sm:w-auto bg-[#1C1512] hover:bg-[#B82925] border-[1.5px] border-[#1C1512] disabled:opacity-50 text-[#FFFDF9] font-sans text-xs font-bold py-2.5 px-5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-[2.5px_2.5px_0_#1C1512] cursor-pointer shrink-0"
           >
             <Plus size={14} />
             Add
@@ -597,21 +629,21 @@ export default function ShoppingListView({
         </form>
 
         {formNotice && (
-          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 font-sans">
+          <div className="text-xs text-[#7F1917] bg-[#F9EBE8] border-[1.5px] border-[#B82925]/45 rounded-xl px-4 py-2.5 font-sans font-medium">
             {formNotice}
           </div>
         )}
 
         {pricingError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-700">
+          <div className="rounded-xl border-[1.5px] border-[#B82925]/55 bg-[#F9EBE8] px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#7F1917]">
             <div className="flex items-center gap-2">
-              <AlertCircle size={14} className="shrink-0 text-rose-600" />
+              <AlertCircle size={14} className="shrink-0 text-[#B82925]" />
               <span>{pricingError}</span>
             </div>
             <button
               type="button"
               onClick={autoPriceAll}
-              className="font-bold underline text-rose-800 shrink-0 cursor-pointer"
+              className="font-bold underline text-[#7F1917] shrink-0 cursor-pointer"
             >
               Retry
             </button>
@@ -619,49 +651,55 @@ export default function ShoppingListView({
         )}
 
         {consolidatedIngredients.length === 0 && customItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white py-12 px-4 text-center">
-            <ShoppingBag size={36} className="text-slate-300 mb-3" />
-            <p className="font-sans text-sm font-bold text-slate-700">No Ingredients to Buy Yet</p>
-            <p className="font-sans text-xs text-slate-400 mt-1 max-w-sm">
+          <div className="flex flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-[#1C1512]/30 bg-[#FFFDF9] py-14 px-6 text-center">
+            <ShoppingBag size={34} className="text-[#B82925]/60 mb-3" />
+            <p className="font-editorial text-lg font-bold text-[#1C1512]">No Ingredients to Buy Yet</p>
+            <p className="font-sans text-xs text-[#5C4F46] mt-1 max-w-sm leading-relaxed">
               Assign meals inside the Weekly Planner or add custom staples above to generate your grocery list.
             </p>
           </div>
         ) : (
-          <div className="space-y-4 animate-fade-in">
+          <div className="space-y-5 animate-fade-in">
             {hasLoadedAnyPrice && (
-              <div className="flex items-center justify-between bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100 shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="bg-emerald-100 p-2 rounded-xl text-emerald-700 shrink-0">
-                    <Sparkles size={16} />
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center justify-between bg-gradient-to-r from-[#F9EBE8] via-[#FFFDF9] to-[#FAF4E8] p-5 rounded-2xl border-[1.5px] border-[#1C1512]/80 shadow-[4px_4px_0_rgba(28,21,18,0.1)]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="bg-[#FFFDF9] border-[1.5px] border-[#1C1512] p-2.5 rounded-xl text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.12)]">
+                    <Tag size={16} />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                    <span className="font-mono text-[10px] uppercase font-bold text-[#B82925] tracking-wider block">
                       Estimated Basket Cost
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-xs text-[#4B4039]">
                       {totalBasketCost > 0
-                        ? 'Server-estimated total for checked ingredients'
+                        ? 'Estimated total for checked ingredients'
                         : 'Check items below to include them in your basket total'}
                     </span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-semibold text-slate-400 block">Total Est.</span>
-                  <span className="font-mono text-lg font-black text-emerald-800">
+                  <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider block">
+                    Total Est.
+                  </span>
+                  <span className="font-mono tabular-nums text-xl font-bold text-[#1C1512]">
                     {formatPrice(totalBasketCost, currency, exchangeRates)}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-6">
+            <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] space-y-7">
               {consolidatedIngredients.length > 0 && (
                 <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                    <span className="font-sans text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                  <div className="flex items-baseline justify-between pb-3 border-b border-[#1C1512]/12 mb-4">
+                    <span className="font-editorial text-lg font-bold text-[#1C1512]">
                       Planned Recipe Ingredients
                     </span>
-                    <span className="font-sans text-[11px] font-semibold text-slate-500">
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925]">
                       {consolidatedIngredients.filter((g) => groceryRecords[g.key]?.checked).length} /{' '}
                       {consolidatedIngredients.length} Checked
                     </span>
@@ -701,10 +739,10 @@ export default function ShoppingListView({
                       return (
                         <div
                           key={grouped.key}
-                          className={`flex items-start gap-3 p-3.5 rounded-xl border transition select-none ${
+                          className={`flex items-start gap-3 p-4 rounded-xl border-[1.5px] transition select-none ${
                             isChecked
-                              ? 'bg-slate-50 border-slate-100 text-slate-400'
-                              : 'bg-white border-slate-200/70 hover:border-emerald-200 text-slate-800'
+                              ? 'bg-[#FAF4E8]/75 border-[#1C1512]/12 text-[#78685B]'
+                              : 'bg-[#FFFDF9] border-[#1C1512]/22 hover:border-[#B82925] text-[#1C1512]'
                           }`}
                         >
                           <button
@@ -713,9 +751,9 @@ export default function ShoppingListView({
                             className="shrink-0 mt-1 cursor-pointer focus:outline-none"
                           >
                             {isChecked ? (
-                              <CheckSquare size={16} className="text-emerald-600" />
+                              <CheckSquare size={17} className="text-[#B82925]" />
                             ) : (
-                              <Square size={16} className="text-slate-300 hover:text-emerald-500 transition" />
+                              <Square size={17} className="text-[#78685B] hover:text-[#B82925] transition" />
                             )}
                           </button>
 
@@ -723,15 +761,15 @@ export default function ShoppingListView({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span
                                 onClick={() => handleToggleCheck(grouped.key, grouped.name, suggested, false)}
-                                className={`font-semibold tracking-tight text-sm cursor-pointer ${
-                                  isChecked ? 'line-through text-slate-400' : 'text-slate-800'
+                                className={`font-editorial text-base font-bold tracking-tight cursor-pointer ${
+                                  isChecked ? 'line-through text-[#78685B]' : 'text-[#1C1512]'
                                 }`}
                               >
                                 {grouped.name}
                               </span>
                               {requirementStr &&
                                 (isChecked ? (
-                                  <span className="text-[10px] font-sans font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                                  <span className="font-mono tabular-nums text-[11px] font-medium text-[#78685B]">
                                     Needed: {requirementStr}
                                   </span>
                                 ) : (
@@ -747,16 +785,16 @@ export default function ShoppingListView({
                                         false
                                       );
                                     }}
-                                    className="text-[10px] font-sans font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/70 border border-emerald-100 px-2.5 py-0.5 rounded-md transition cursor-pointer"
+                                    className="text-[11px] font-sans font-semibold text-[#245940] hover:text-[#B82925] underline underline-offset-2 transition cursor-pointer"
                                   >
-                                    Match Needed: {requirementStr}
+                                    Match Needed ({requirementStr})
                                   </button>
                                 ))}
                             </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-[#1C1512]/12">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider font-sans">
+                                <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                                   Buy amount:
                                 </span>
                                 <div className="flex items-center">
@@ -777,7 +815,7 @@ export default function ShoppingListView({
                                       )
                                     }
                                     placeholder="1"
-                                    className="w-14 px-2 py-1 rounded-l-md border border-slate-200 text-xs text-slate-800 font-mono text-center focus:outline-none focus:ring-1 focus:ring-emerald-500/30 focus:border-emerald-500 bg-slate-50/50 disabled:bg-slate-100 disabled:text-slate-400"
+                                    className="w-14 px-2 py-1 rounded-l-lg border border-[#1C1512]/25 text-xs text-[#1C1512] font-mono tabular-nums text-center focus:outline-none focus:border-[#B82925] bg-[#FAF4E8] disabled:opacity-50"
                                   />
                                   <input
                                     type="text"
@@ -796,29 +834,27 @@ export default function ShoppingListView({
                                       )
                                     }
                                     placeholder="unit"
-                                    className="w-20 px-2 py-1 rounded-r-md border-y border-r border-slate-200 text-xs text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500/30 focus:border-emerald-500 bg-slate-50/50 disabled:bg-slate-100 disabled:text-slate-400"
+                                    className="w-20 px-2 py-1 rounded-r-lg border-y border-r border-[#1C1512]/25 text-xs text-[#1C1512] text-center focus:outline-none focus:border-[#B82925] bg-[#FAF4E8] disabled:opacity-50"
                                   />
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-2">
                                 {pState?.loading ? (
-                                  <div className="flex items-center gap-1.5 text-slate-400 font-medium">
-                                    <RefreshCw size={11} className="animate-spin text-emerald-600" />
-                                    <span className="text-[10px]">Pricing...</span>
+                                  <div className="flex items-center gap-1.5 text-[#78685B] font-medium">
+                                    <RefreshCw size={11} className="animate-spin text-[#B82925]" />
+                                    <span className="text-[11px]">Pricing...</span>
                                   </div>
                                 ) : pState?.price !== undefined ? (
-                                  <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-lg">
-                                    <span className="font-mono text-xs font-extrabold text-emerald-700">
-                                      {formatPrice(pState.price, currency, exchangeRates)}
-                                    </span>
+                                  <div className="flex items-center gap-1.5 font-mono tabular-nums text-xs font-bold text-[#245940]">
+                                    <span>{formatPrice(pState.price, currency, exchangeRates)}</span>
                                     {pState.explanation && (
                                       <div className="group relative cursor-help" title={pState.explanation}>
                                         <HelpCircle
-                                          size={11}
-                                          className="text-emerald-500 hover:text-emerald-700 transition"
+                                          size={12}
+                                          className="text-[#78685B] hover:text-[#1C1512] transition"
                                         />
-                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-slate-800 text-white text-[10px] p-2 rounded-lg shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-normal leading-normal">
+                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal">
                                           {pState.explanation}
                                         </div>
                                       </div>
@@ -830,7 +866,7 @@ export default function ShoppingListView({
                                     onClick={() =>
                                       fetchPrice(grouped.key, grouped.name, buyQty.amount, buyQty.unit)
                                     }
-                                    className="text-[10px] font-bold text-emerald-700 border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 px-2 py-1 rounded-lg transition cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B82925] hover:text-[#1C1512] underline underline-offset-2 transition cursor-pointer"
                                   >
                                     Check Price
                                   </button>
@@ -838,24 +874,11 @@ export default function ShoppingListView({
                               </div>
                             </div>
 
-                            <div className="flex flex-wrap gap-1 mt-2.5">
-                              {grouped.items.map((item, id) => (
-                                <span
-                                  key={id}
-                                  className={`inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-sm transition ${
-                                    isChecked
-                                      ? 'bg-slate-100 text-slate-400'
-                                      : 'bg-slate-100 text-slate-500 font-medium'
-                                  }`}
-                                >
-                                  <span className="font-semibold">
-                                    {item.amount} {item.unit}
-                                  </span>
-                                  <span className="text-[8px] text-slate-400">for</span>
-                                  <span className="max-w-[120px] truncate">{item.recipeName}</span>
-                                </span>
-                              ))}
-                            </div>
+                            <p className="mt-2.5 text-[11px] text-[#5C4F46] leading-relaxed">
+                              {grouped.items
+                                .map((item) => `${item.amount}${item.unit ? ' ' + item.unit : ''} for ${item.recipeName}`)
+                                .join('  ·  ')}
+                            </p>
                           </div>
                         </div>
                       );
@@ -866,16 +889,11 @@ export default function ShoppingListView({
 
               {customItems.length > 0 && (
                 <div className="pt-2">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 font-sans">
-                    <div className="flex items-center gap-2">
-                      <span className="font-sans text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-                        Extra Staples
-                      </span>
-                      <span className="text-[10px] bg-emerald-100/70 text-emerald-800 px-2 py-0.5 rounded-md font-bold">
-                        {customItems.length}
-                      </span>
-                    </div>
-                    <span className="font-sans text-[11px] font-semibold text-slate-500">
+                  <div className="flex items-baseline justify-between pb-3 border-b border-[#1C1512]/12 mb-4 font-sans">
+                    <span className="font-editorial text-lg font-bold text-[#1C1512]">
+                      Extra Staples ({customItems.length})
+                    </span>
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925]">
                       {customItems.filter((item) => item.checked).length} / {customItems.length} Checked
                     </span>
                   </div>
@@ -892,10 +910,10 @@ export default function ShoppingListView({
                       return (
                         <div
                           key={item.itemKey}
-                          className={`flex items-start gap-3 p-3.5 rounded-xl border transition select-none ${
+                          className={`flex items-start gap-3 p-4 rounded-xl border-[1.5px] transition select-none ${
                             isChecked
-                              ? 'bg-slate-50 border-slate-100 text-slate-400'
-                              : 'bg-white border-slate-200/70 hover:border-emerald-200 text-slate-800'
+                              ? 'bg-[#FAF4E8]/75 border-[#1C1512]/12 text-[#78685B]'
+                              : 'bg-[#FFFDF9] border-[#1C1512]/22 hover:border-[#B82925] text-[#1C1512]'
                           }`}
                         >
                           <button
@@ -911,9 +929,9 @@ export default function ShoppingListView({
                             className="shrink-0 mt-1 cursor-pointer focus:outline-none"
                           >
                             {isChecked ? (
-                              <CheckSquare size={16} className="text-emerald-600" />
+                              <CheckSquare size={17} className="text-[#B82925]" />
                             ) : (
-                              <Square size={16} className="text-slate-300 hover:text-emerald-500 transition" />
+                              <Square size={17} className="text-[#78685B] hover:text-[#B82925] transition" />
                             )}
                           </button>
 
@@ -928,8 +946,8 @@ export default function ShoppingListView({
                                     true
                                   )
                                 }
-                                className={`font-semibold tracking-tight text-sm cursor-pointer ${
-                                  isChecked ? 'line-through text-slate-400' : 'text-slate-800'
+                                className={`font-editorial text-base font-bold tracking-tight cursor-pointer ${
+                                  isChecked ? 'line-through text-[#78685B]' : 'text-[#1C1512]'
                                 }`}
                               >
                                 {item.name}
@@ -938,16 +956,16 @@ export default function ShoppingListView({
                               <button
                                 type="button"
                                 onClick={() => onDeleteCustomItem(item.itemKey)}
-                                className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 p-1.5 rounded-md transition cursor-pointer"
+                                className="text-[#78685B] hover:text-[#B82925] hover:bg-[#FAF4E8] p-1.5 rounded-lg transition cursor-pointer"
                                 title="Remove item"
                               >
-                                <Trash2 size={13} />
+                                <Trash2 size={14} />
                               </button>
                             </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-[#1C1512]/12">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider font-sans">
+                                <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                                   Buy amount:
                                 </span>
                                 <div className="flex items-center">
@@ -968,7 +986,7 @@ export default function ShoppingListView({
                                       )
                                     }
                                     placeholder="1"
-                                    className="w-14 px-2 py-1 rounded-l-md border border-slate-200 text-xs text-slate-800 font-mono text-center focus:outline-none focus:ring-1 focus:ring-emerald-500/30 focus:border-emerald-500 bg-slate-50/50 disabled:bg-slate-100 disabled:text-slate-400"
+                                    className="w-14 px-2 py-1 rounded-l-lg border border-[#1C1512]/25 text-xs text-[#1C1512] font-mono tabular-nums text-center focus:outline-none focus:border-[#B82925] bg-[#FAF4E8] disabled:opacity-50"
                                   />
                                   <input
                                     type="text"
@@ -987,29 +1005,27 @@ export default function ShoppingListView({
                                       )
                                     }
                                     placeholder="unit"
-                                    className="w-20 px-2 py-1 rounded-r-md border-y border-r border-slate-200 text-xs text-slate-800 text-center focus:outline-none focus:ring-1 focus:ring-emerald-500/30 focus:border-emerald-500 bg-slate-50/50 disabled:bg-slate-100 disabled:text-slate-400"
+                                    className="w-20 px-2 py-1 rounded-r-lg border-y border-r border-[#1C1512]/25 text-xs text-[#1C1512] text-center focus:outline-none focus:border-[#B82925] bg-[#FAF4E8] disabled:opacity-50"
                                   />
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-2">
                                 {pState?.loading ? (
-                                  <div className="flex items-center gap-1.5 text-slate-400 font-medium">
-                                    <RefreshCw size={11} className="animate-spin text-emerald-600" />
-                                    <span className="text-[10px]">Pricing...</span>
+                                  <div className="flex items-center gap-1.5 text-[#78685B] font-medium">
+                                    <RefreshCw size={11} className="animate-spin text-[#B82925]" />
+                                    <span className="text-[11px]">Pricing...</span>
                                   </div>
                                 ) : pState?.price !== undefined ? (
-                                  <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-lg">
-                                    <span className="font-mono text-xs font-extrabold text-emerald-700">
-                                      {formatPrice(pState.price, currency, exchangeRates)}
-                                    </span>
+                                  <div className="flex items-center gap-1.5 font-mono tabular-nums text-xs font-bold text-[#245940]">
+                                    <span>{formatPrice(pState.price, currency, exchangeRates)}</span>
                                     {pState.explanation && (
                                       <div className="group relative cursor-help" title={pState.explanation}>
                                         <HelpCircle
-                                          size={11}
-                                          className="text-emerald-500 hover:text-emerald-700 transition"
+                                          size={12}
+                                          className="text-[#78685B] hover:text-[#1C1512] transition"
                                         />
-                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-slate-800 text-white text-[10px] p-2 rounded-lg shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-normal leading-normal">
+                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal">
                                           {pState.explanation}
                                         </div>
                                       </div>
@@ -1021,7 +1037,7 @@ export default function ShoppingListView({
                                     onClick={() =>
                                       fetchPrice(item.itemKey, item.name, buyQty.amount, buyQty.unit)
                                     }
-                                    className="text-[10px] font-bold text-emerald-700 border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 px-2 py-1 rounded-lg transition cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B82925] hover:text-[#1C1512] underline underline-offset-2 transition cursor-pointer"
                                   >
                                     Check Price
                                   </button>

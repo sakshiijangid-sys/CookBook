@@ -91,7 +91,8 @@ export function subscribeUserWorkspace(uid: string, callbacks: UserWorkspaceCall
   const mealPlansPath = `users/${uid}/mealPlans`;
   const mealPlansQuery = query(
     collection(db, 'users', uid, 'mealPlans'),
-    where('ownerId', '==', uid)
+    where('ownerId', '==', uid),
+    limit(10)
   );
   const unsubMealPlans = onSnapshot(
     mealPlansQuery,
@@ -119,7 +120,8 @@ export function subscribeUserWorkspace(uid: string, callbacks: UserWorkspaceCall
   const groceryPath = `users/${uid}/groceryItems`;
   const groceryQuery = query(
     collection(db, 'users', uid, 'groceryItems'),
-    where('ownerId', '==', uid)
+    where('ownerId', '==', uid),
+    limit(200)
   );
   const unsubGrocery = onSnapshot(
     groceryQuery,

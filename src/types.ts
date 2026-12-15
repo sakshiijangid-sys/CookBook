@@ -29,6 +29,8 @@ export interface Recipe {
   steps: string[];
   tags: string[];
   price: number;
+  svgVariant?: string;
+  country?: string;
   createdAt?: string;
 }
 

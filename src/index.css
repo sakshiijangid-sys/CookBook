@@ -1,15 +1,67 @@
 @import "tailwindcss";
 
-html, body, #root {
-  background-color: #f8fafc;
-  color: #0f172a;
+@theme {
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --color-background: #FAF4E8;
+  --color-surface: #FFFDF9;
+  --color-foreground: #1C1512;
+  --color-primary: #B82925;
+  --color-primary-bright: #D1342F;
+  --color-primary-deep: #8E1E1B;
+  --color-botanical: #245940;
+  --color-muted-foreground: #5C4F46;
+  --color-border-warm: #E2D6C3;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  background-color: #FAF4E8;
+  color: #1C1512;
   min-height: 100vh;
+  overflow-x: clip;
+  font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+#root {
+  background-color: #FAF4E8;
+  color: #1C1512;
+  min-height: 100vh;
+}
+
+/* Tactile bistro paper grain */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Swiss-Hispano geometric cross & architectural motif pattern */
+.topas-motif-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FFFDF9' stroke-opacity='0.11' stroke-width='1.15'%3E%3Cpath d='M28 19v18M19 28h18'/%3E%3Ccircle cx='28' cy='28' r='20' stroke-dasharray='2 5' stroke-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+
+.topas-cream-grid {
+  background-image: linear-gradient(to right, rgba(28, 21, 18, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 21, 18, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 55, 'WONK' 1;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -24,11 +76,11 @@ html, body, #root {
 }
 
 .animate-tab-fade {
-  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.12s ease-out forwards;
+  animation: fadeIn 0.16s ease-out forwards;
 }
 
 .animate-shimmer {

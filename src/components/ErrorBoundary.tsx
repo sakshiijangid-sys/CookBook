@@ -43,18 +43,23 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-sm space-y-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <div className="min-h-screen bg-[#FAF4E8] topas-cream-grid flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl border-[1.5px] border-[#1C1512] bg-[#FFFDF9] p-8 shadow-[6px_6px_0_#1C1512] space-y-5 text-center">
+            <div className="w-12 h-12 rounded-xl bg-[#F9EBE8] border-[1.5px] border-[#B82925] text-[#B82925] flex items-center justify-center mx-auto">
               <AlertTriangle size={22} />
             </div>
-            <h2 className="font-sans text-base font-bold text-slate-900">Something went wrong</h2>
-            <p className="font-sans text-xs text-slate-600 leading-relaxed break-words">
-              {this.state.errorMessage}
-            </p>
+            <div className="space-y-1.5">
+              <h2 className="font-editorial text-2xl font-bold tracking-tight text-[#1C1512]">
+                Something went wrong
+              </h2>
+              <p className="font-sans text-xs text-[#4B4039] leading-relaxed break-words">
+                {this.state.errorMessage}
+              </p>
+            </div>
             <button
+              type="button"
               onClick={this.handleReset}
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-sans text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#B82925] hover:bg-[#1C1512] border-[1.5px] border-[#1C1512] text-[#FFFDF9] font-sans text-xs font-bold px-5 py-2.5 rounded-xl transition cursor-pointer shadow-[3px_3px_0_#1C1512]"
             >
               <RotateCcw size={13} />
               Try Again

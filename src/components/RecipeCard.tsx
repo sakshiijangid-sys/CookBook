@@ -1,7 +1,9 @@
 import React from 'react';
 import { Recipe } from '../types';
 import { CurrencyType, FALLBACK_RATES, formatPrice } from '../utils/currency';
-import { Clock, Users, Flame, Tag, BookOpen } from 'lucide-react';
+import { Clock, Users, Flame, BookOpen } from 'lucide-react';
+import { DEFAULT_DISH_IMAGE } from '../data/dishImages';
+import { NotchedDishCard } from './ui/notched-dish-card';
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -16,109 +18,96 @@ function RecipeCard({
   exchangeRates = FALLBACK_RATES,
   onSelect,
 }: RecipeCardProps) {
-  const { name, description, image, category, prepTime, cookTime, servings, price, tags } = recipe;
+  const { name, description, image, svgVariant, country, category, prepTime, cookTime, servings, price, tags } = recipe;
+  const totalTime = prepTime + cookTime;
 
   return (
-    <div
+    <NotchedDishCard
       id={`recipe-card-${recipe._id}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+      imageId={`recipe-card-img-${recipe._id}`}
+      image={image}
+      svgVariant={svgVariant}
+      imageAlt={name}
+      fallbackImage={DEFAULT_DISH_IMAGE}
+      plateSize={92}
+      scoopGap={8}
+      offsetX={18}
+      offsetY={14}
+      outerRadius={22}
+      filletRadius={15}
+      wrapperClassName="group h-full flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 cursor-pointer"
+      cardClassName="flex flex-1 flex-col h-full bg-[#FFFDF9]"
+      plateClassName="group-hover:scale-105 group-hover:rotate-6"
       onClick={() => onSelect(recipe)}
     >
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-        <img
-          id={`recipe-card-img-${recipe._id}`}
-          src={
-            image ||
-            'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&auto=format&fit=crop&q=60'
-          }
-          alt={name}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src =
-              'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&auto=format&fit=crop&q=60';
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent" />
-
-        <span className="absolute top-3 left-3 rounded-lg bg-emerald-600/95 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm font-sans flex items-center gap-1">
-          <Flame size={11} className="fill-current" />
-          {category}
-        </span>
-
-        <span className="absolute top-3 right-3 rounded-lg bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-400 font-mono">
-          Est: {formatPrice(price, currency, exchangeRates)}
-        </span>
+      {/* Top Header Zone cleared cleanly around the concave corner scoop */}
+      <div className="pl-[96px] pr-5 pt-4 pb-3 min-h-[86px] flex flex-col justify-center bg-[radial-gradient(80%_125%_at_0%_0%,#F6E1DD_0%,#FFFDF9_74%)]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#B82925] truncate">
+            {country ? `${country} · ${category}` : category}
+          </span>
+          <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] shrink-0">
+            {formatPrice(price, currency, exchangeRates)}
+          </span>
+        </div>
+        <p className="mt-1 font-sans text-[11px] font-medium text-[#5C4F46] truncate tabular-nums">
+          {totalTime}m total · {servings} servings
+        </p>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <h3 className="font-sans text-base font-bold tracking-tight text-slate-800 group-hover:text-emerald-600 transition-colors duration-200">
-            {name}
-          </h3>
-        </div>
+      {/* Main Card Content */}
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-1">
+        <h3 className="font-editorial text-lg font-bold tracking-tight text-[#1C1512] group-hover:text-[#B82925] transition-colors duration-200 line-clamp-2 leading-snug">
+          {name}
+        </h3>
 
-        <p className="mb-4 h-10 line-clamp-2 font-sans text-xs text-slate-500 leading-relaxed">
+        <p className="mt-1.5 mb-4 h-10 line-clamp-2 font-sans text-xs text-[#4B4039] leading-relaxed">
           {description}
         </p>
 
-        <div className="mb-4 grid grid-cols-3 gap-2 border-t border-b border-slate-100 py-3 font-sans text-xs text-slate-600 leading-none">
-          <div className="flex flex-col items-center justify-center border-r border-slate-100 px-1 py-0.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+        <div className="mb-4 grid grid-cols-3 gap-2 border-t border-b border-[#1C1512]/12 py-3 font-sans text-xs text-[#4B4039] leading-none tabular-nums">
+          <div className="flex flex-col items-center justify-center border-r border-[#1C1512]/12 px-1 py-0.5">
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#78685B] mb-1">
               Prep
             </span>
             <div className="flex items-center gap-1">
-              <Clock size={11} className="text-emerald-600" />
-              <span className="font-semibold text-slate-800">{prepTime}m</span>
+              <Clock size={11} className="text-[#B82925]" />
+              <span className="font-semibold text-[#1C1512]">{prepTime}m</span>
             </div>
           </div>
-          <div className="flex flex-col items-center justify-center border-r border-slate-100 px-1 py-0.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+          <div className="flex flex-col items-center justify-center border-r border-[#1C1512]/12 px-1 py-0.5">
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#78685B] mb-1">
               Cook
             </span>
             <div className="flex items-center gap-1">
-              <Flame size={11} className="text-emerald-600" />
-              <span className="font-semibold text-slate-800">{cookTime}m</span>
+              <Flame size={11} className="text-[#B82925]" />
+              <span className="font-semibold text-[#1C1512]">{cookTime}m</span>
             </div>
           </div>
           <div className="flex flex-col items-center justify-center px-1 py-0.5">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#78685B] mb-1">
               Serves
             </span>
             <div className="flex items-center gap-1">
-              <Users size={11} className="text-emerald-600" />
-              <span className="font-semibold text-slate-800">{servings}</span>
+              <Users size={11} className="text-[#245940]" />
+              <span className="font-semibold text-[#1C1512]">{servings}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {tags.slice(0, 3).map((tag, idx) => (
-            <span
-              key={idx}
-              className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 font-sans text-[10px] font-medium text-slate-600"
-            >
-              <Tag size={9} className="text-slate-400" />
-              {tag}
-            </span>
-          ))}
-          {tags.length > 3 && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-400">
-              +{tags.length - 3}
-            </span>
-          )}
-        </div>
+        <p className="font-sans text-[11px] font-medium text-[#5C4F46] truncate">
+          {tags.slice(0, 3).join(' · ')}
+          {tags.length > 3 ? ` · +${tags.length - 3}` : ''}
+        </p>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-xs font-semibold text-emerald-800 group-hover:bg-emerald-100 transition-colors duration-200">
+          <div className="flex items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#1C1512]/75 bg-[#FAF4E8] py-2.5 text-xs font-bold text-[#1C1512] shadow-[2px_2px_0_rgba(28,21,18,0.12)] group-hover:bg-[#B82925] group-hover:text-[#FFFDF9] group-hover:border-[#1C1512] group-hover:shadow-[2.5px_2.5px_0_#1C1512] transition-all duration-200">
             <BookOpen size={13} />
             View Full Recipe
           </div>
         </div>
       </div>
-    </div>
+    </NotchedDishCard>
   );
 }
 

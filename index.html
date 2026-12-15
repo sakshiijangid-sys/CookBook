@@ -3,15 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-    <title>CookBook - Recipe Book, Meal Planner &amp; NutriCare</title>
-    <meta name="description" content="A Recipe Book, Weekly Meal Planner, Smart Grocery Estimator, and NutriCare Health Analyzer powered by React, Firebase Firestore, and server-side Gemini AI." />
-    <meta property="og:title" content="CookBook - Recipe Book, Meal Planner &amp; NutriCare" />
-    <meta property="og:description" content="A Recipe Book, Weekly Meal Planner, Smart Grocery Estimator, and NutriCare Health Analyzer powered by React, Firebase Firestore, and server-side Gemini AI." />
+    <title>CookBook – Global Recipes, Meal Planner &amp; NutriCare</title>
+    <meta
+      name="description"
+      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+    />
+    <meta
+      name="keywords"
+      content="world recipes, global cuisine, weekly meal planner, smart grocery list, nutrition analyzer, CookBook"
+    />
+    <meta name="author" content="CookBook" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#B82925" />
+
+    <!-- Pleasant App Favicon & Touch Icons -->
+    <link rel="icon" type="image/jpeg" sizes="512x512" href="/favicon.jpg" />
+    <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/favicon.jpg" />
+
+    <!-- OpenGraph Social Share Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CookBook" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="CookBook – Global Recipes, Meal Planner &amp; NutriCare" />
+    <meta
+      property="og:description"
+      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+    />
+    <meta property="og:image" content="/og-cover.jpg" />
+    <meta
+      property="og:image:alt"
+      content="CookBook sunlit culinary table spread with regional dishes, fresh herbs, and open recipe notebook"
+    />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CookBook – Global Recipes, Meal Planner &amp; NutriCare" />
+    <meta
+      name="twitter:description"
+      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+    />
+    <meta name="twitter:image" content="/og-cover.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="CookBook sunlit culinary table spread with regional dishes, fresh herbs, and open recipe notebook"
+    />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CookBook",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "All",
+        "description": "Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook.",
+        "featureList": [
+          "Global recipe catalog across 10 culinary regions",
+          "Interactive 7-day weekly meal planner",
+          "Smart consolidated grocery cost estimator",
+          "NutriCare nutrition & allergen analyzer"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
+    <!-- Unique Editorial & Body Typography (Fraunces + Bricolage Grotesque + JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,500..800;1,9..144,0..100,0..1,400..700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body style="background-color: #f8fafc; margin: 0; padding: 0;">
+  <body style="background-color: #FAF4E8; margin: 0; padding: 0;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

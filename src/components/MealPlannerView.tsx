@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { motion } from 'motion/react';
 import { DayOfWeek, MealPlan, Recipe } from '../types';
 import { CurrencyType, FALLBACK_RATES, formatPrice } from '../utils/currency';
-import { Calendar } from 'lucide-react';
+import { Calendar, ArrowRight } from 'lucide-react';
+import { DishPlateMedia } from './DishPlateMedia';
 
 interface MealPlannerViewProps {
   recipes: Recipe[];
@@ -10,6 +12,7 @@ interface MealPlannerViewProps {
   exchangeRates?: Record<string, number>;
   onUpdateMeal: (day: DayOfWeek, slot: 'breakfast' | 'lunch' | 'dinner', recipeId: string | null) => Promise<void>;
   onSelectRecipeDetails: (recipe: Recipe) => void;
+  onOpenShopping?: () => void;
 }
 
 const DAYS: DayOfWeek[] = [
@@ -29,6 +32,7 @@ export default function MealPlannerView({
   exchangeRates = FALLBACK_RATES,
   onUpdateMeal,
   onSelectRecipeDetails,
+  onOpenShopping,
 }: MealPlannerViewProps) {
   const getRecipeById = (id?: string): Recipe | undefined => {
     if (!id) return undefined;
@@ -39,46 +43,98 @@ export default function MealPlannerView({
     return mealPlans.find((p) => p.day === day) || { day };
   };
 
-  const totalScheduled = DAYS.reduce((acc, day) => {
-    const plan = getDayPlan(day);
-    return acc + (plan.breakfast ? 1 : 0) + (plan.lunch ? 1 : 0) + (plan.dinner ? 1 : 0);
-  }, 0);
+  const { totalScheduled, uniqueIngredients, weeklyBudgetUSD } = useMemo(() => {
+    let scheduled = 0;
+    let budget = 0;
+    const ingSet = new Set<string>();
+
+    DAYS.forEach((day) => {
+      const plan = mealPlans.find((p) => p.day === day);
+      if (!plan) return;
+      [plan.breakfast, plan.lunch, plan.dinner].forEach((id) => {
+        if (!id) return;
+        scheduled++;
+        const recipe = recipes.find((r) => r._id === id);
+        if (recipe) {
+          budget += recipe.price || 0;
+          recipe.ingredients.forEach((ing) => {
+            const key = ing.name.trim().toLowerCase();
+            if (key) ingSet.add(key);
+          });
+        }
+      });
+    });
+
+    return {
+      totalScheduled: scheduled,
+      uniqueIngredients: ingSet.size,
+      weeklyBudgetUSD: Math.round(budget * 100) / 100,
+    };
+  }, [mealPlans, recipes]);
 
   return (
-    <div className="space-y-6 animate-tab-fade">
-      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Calendar size={17} className="text-emerald-600" />
-          <h3 className="font-sans text-sm font-extrabold text-slate-800">
-            Weekly Meal Planner
-          </h3>
+    <div className="space-y-7 animate-tab-fade">
+      <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-[#FAF4E8] border-[1.5px] border-[#1C1512] flex items-center justify-center text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.15)]">
+            <Calendar size={18} />
+          </div>
+          <div>
+            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight">
+              7-Day Kitchen Schedule
+            </h3>
+            <p className="font-sans text-xs text-[#4B4039] mt-0.5">
+              Slot breakfasts, lunches, and dinners to sync ingredients straight to your pantry list.
+            </p>
+          </div>
         </div>
-        <span className="font-sans text-xs font-semibold text-emerald-800 bg-white border border-emerald-200/70 px-3 py-1 rounded-lg self-start sm:self-auto">
-          {totalScheduled} / 21 Slots Scheduled
-        </span>
+        <div className="flex flex-col sm:items-end gap-1 shrink-0">
+          <div className="font-mono tabular-nums text-xs font-bold text-[#245940]">
+            {totalScheduled} / 21 Slots · {uniqueIngredients} Ingredients
+          </div>
+          <div className="flex flex-wrap items-center gap-3 font-sans text-[11px] text-[#5C4F46]">
+            <span className="font-mono tabular-nums font-semibold text-[#1C1512]">
+              Est. {formatPrice(weeklyBudgetUSD, currency, exchangeRates)}
+            </span>
+            {onOpenShopping && (
+              <button
+                type="button"
+                onClick={onOpenShopping}
+                className="inline-flex items-center gap-1 font-bold text-[#B82925] hover:text-[#1C1512] transition cursor-pointer"
+              >
+                Grocery List
+                <ArrowRight size={11} />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div id="weekly-planner-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {DAYS.map((day) => {
+      <div id="weekly-planner-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {DAYS.map((day, idx) => {
           const plan = getDayPlan(day);
           const count = (plan.breakfast ? 1 : 0) + (plan.lunch ? 1 : 0) + (plan.dinner ? 1 : 0);
 
           return (
-            <div
+            <motion.div
               key={day}
               id={`planner-day-${day}`}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col"
+              initial={{ opacity: 0, y: 20, rotate: idx % 2 === 0 ? -0.6 : 0.6 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: (idx % 4) * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 shadow-[4px_4px_0_rgba(28,21,18,0.08)] flex flex-col"
             >
-              <div className="mb-3 pb-2 border-b border-slate-100 flex items-center justify-between">
-                <span className="font-sans font-bold text-xs uppercase tracking-wider text-slate-800">
+              <div className="mb-4 pb-2.5 border-b border-[#1C1512]/12 flex items-baseline justify-between gap-2">
+                <span className="font-editorial font-bold text-lg text-[#1C1512] tracking-tight">
                   {day}
                 </span>
-                <span className="text-[9px] bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded-md uppercase">
+                <span className="font-mono tabular-nums text-[11px] font-bold text-[#B82925]">
                   {count} / 3 planned
                 </span>
               </div>
 
-              <div className="space-y-3 flex-1">
+              <div className="space-y-3.5 flex-1">
                 <MealSlotRow
                   slotName="Breakfast"
                   recipe={getRecipeById(plan.breakfast)}
@@ -109,7 +165,7 @@ export default function MealPlannerView({
                   onSelectDetails={onSelectRecipeDetails}
                 />
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -139,14 +195,14 @@ function MealSlotRow({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="font-sans text-[9px] font-bold uppercase tracking-wider text-slate-400">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#78685B]">
           {slotName}
         </span>
         {recipe && (
           <button
             type="button"
             onClick={() => onSelectRecipe(null)}
-            className="text-[9px] font-semibold text-rose-500 hover:text-rose-700 transition cursor-pointer"
+            className="text-[11px] font-bold text-[#B82925] hover:text-[#1C1512] transition cursor-pointer"
             title="Clear meal slot"
           >
             Clear
@@ -156,46 +212,41 @@ function MealSlotRow({
 
       {recipe ? (
         <div
-          className="group relative overflow-hidden rounded-xl bg-slate-50 hover:bg-emerald-50/40 p-2 border border-slate-100 hover:border-emerald-200/60 transition duration-200 cursor-pointer flex gap-2.5"
+          className="group relative overflow-hidden rounded-xl bg-[#FAF4E8] hover:bg-[#F9EBE8] p-2.5 border-[1.5px] border-[#1C1512]/20 hover:border-[#B82925] transition duration-200 cursor-pointer flex gap-2.5"
           onClick={() => onSelectDetails(recipe)}
         >
-          <img
+          <div
             id={`meal-planner-img-${recipe._id}`}
-            src={
-              recipe.image ||
-              'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&auto=format&fit=crop&q=60'
-            }
-            alt={recipe.name}
-            className="h-10 w-10 shrink-0 rounded-lg object-cover border border-slate-100"
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src =
-                'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&auto=format&fit=crop&q=60';
-            }}
-          />
+            className="h-11 w-11 shrink-0 rounded-full overflow-hidden border-[1.5px] border-[#1C1512]/25 bg-[#FFFDF9]"
+          >
+            <DishPlateMedia
+              image={recipe.image}
+              svgVariant={recipe.svgVariant}
+              alt={recipe.name}
+            />
+          </div>
           <div className="min-w-0 flex-1 flex flex-col justify-center">
-            <h4 className="font-sans text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug">
+            <h4 className="font-editorial text-sm font-bold text-[#1C1512] group-hover:text-[#B82925] transition truncate leading-snug">
               {recipe.name}
             </h4>
-            <div className="flex items-center gap-1.5 mt-0.5 text-[9px] text-slate-400">
-              <span>{recipe.prepTime + recipe.cookTime} mins</span>
-              <span>•</span>
-              <span className="font-semibold text-slate-700 font-sans">
+            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#5C4F46] tabular-nums">
+              <span>{recipe.prepTime + recipe.cookTime}m</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono font-semibold text-[#1C1512]">
                 {formatPrice(recipe.price, currency, exchangeRates)}
               </span>
             </div>
           </div>
         </div>
       ) : (
-        <div className="relative rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-2 hover:bg-slate-50 hover:border-emerald-400/50 transition-colors duration-150">
+        <div className="relative rounded-xl border-[1.5px] border-dashed border-[#1C1512]/28 bg-[#FAF4E8]/60 px-3 py-2.5 hover:bg-[#FAF4E8] hover:border-[#B82925] transition-colors duration-150">
           <select
             value=""
             onChange={(e) => {
               const val = e.target.value;
               onSelectRecipe(val === '' ? null : val);
             }}
-            className="w-full bg-transparent font-sans text-xs font-semibold text-slate-500 focus:outline-hidden cursor-pointer"
+            className="w-full bg-transparent font-sans text-xs font-semibold text-[#4B4039] focus:outline-hidden cursor-pointer"
           >
             <option value="" disabled>
               + Plan {slotName}
