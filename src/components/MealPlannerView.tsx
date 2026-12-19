@@ -75,15 +75,15 @@ export default function MealPlannerView({
   return (
     <div className="space-y-7 animate-tab-fade">
       <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-[#FAF4E8] border-[1.5px] border-[#1C1512] flex items-center justify-center text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.15)]">
             <Calendar size={18} />
           </div>
-          <div>
-            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight">
+          <div className="min-w-0">
+            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight break-words">
               7-Day Kitchen Schedule
             </h3>
-            <p className="font-sans text-xs text-[#4B4039] mt-0.5">
+            <p className="font-sans text-xs text-[#4B4039] mt-0.5 break-words">
               Slot breakfasts, lunches, and dinners to sync ingredients straight to your pantry list.
             </p>
           </div>
@@ -123,13 +123,13 @@ export default function MealPlannerView({
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.45, delay: (idx % 4) * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 shadow-[4px_4px_0_rgba(28,21,18,0.08)] flex flex-col"
+              className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-4 sm:p-5 shadow-[4px_4px_0_rgba(28,21,18,0.08)] flex flex-col min-w-0 overflow-hidden"
             >
-              <div className="mb-4 pb-2.5 border-b border-[#1C1512]/12 flex items-baseline justify-between gap-2">
+              <div className="mb-4 pb-2.5 border-b border-[#1C1512]/12 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-editorial font-bold text-lg text-[#1C1512] tracking-tight">
                   {day}
                 </span>
-                <span className="font-mono tabular-nums text-[11px] font-bold text-[#B82925]">
+                <span className="font-mono tabular-nums text-[11px] font-bold text-[#B82925] whitespace-nowrap">
                   {count} / 3 planned
                 </span>
               </div>
@@ -246,7 +246,7 @@ function MealSlotRow({
               const val = e.target.value;
               onSelectRecipe(val === '' ? null : val);
             }}
-            className="w-full bg-transparent font-sans text-xs font-semibold text-[#4B4039] focus:outline-hidden cursor-pointer"
+            className="w-full min-w-0 truncate pr-2 bg-transparent font-sans text-xs font-semibold text-[#4B4039] focus:outline-hidden cursor-pointer"
           >
             <option value="" disabled>
               + Plan {slotName}

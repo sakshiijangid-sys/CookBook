@@ -1,0 +1,21 @@
+{
+  "name": "CookBook – Global Recipes, Meal Planner & NutriCare",
+  "short_name": "CookBook",
+  "description": "Explore 60 world recipes across 10 regions, plan weekly meals, estimate grocery costs in 7 currencies, and analyze nutrition.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF4E8",
+  "theme_color": "#B82925",
+  "icons": [
+    {
+      "src": "/favicon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

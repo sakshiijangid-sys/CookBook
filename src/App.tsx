@@ -19,6 +19,8 @@ import ShoppingListView, { PriceState } from './components/ShoppingListView';
 import NutriCareView from './components/NutriCareView';
 import DishOrbitCarousel, { type Dish } from './components/ui/dish-orbit-carousel';
 import CountryDishGallery from './components/ui/country-dish-gallery';
+import CuisineSpotlightStrip from './components/ui/cuisine-spotlight-strip';
+import { applyTabSeo } from './utils/seo';
 import {
   CatalogScrollHeader,
   CurvedScrollRibbon,
@@ -262,31 +264,7 @@ export default function App() {
   const isApplyingRemoteTabRef = useRef(false);
 
   useEffect(() => {
-    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
-    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.rel = 'canonical';
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.href = canonicalUrl;
-
-    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (!ogUrlMeta) {
-      ogUrlMeta = document.createElement('meta');
-      ogUrlMeta.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrlMeta);
-    }
-    ogUrlMeta.content = canonicalUrl;
-
-    const titlesByTab: Record<typeof activeTab, string> = {
-      recipes: 'CookBook – Global Recipes, Meal Planner & NutriCare',
-      countries: 'Country Galleries – CookBook Global Culinary Atlas',
-      planner: 'Weekly Meal Planner – CookBook',
-      shopping: 'Smart Grocery Estimator – CookBook',
-      nutricare: 'NutriCare Nutrition Analyzer – CookBook',
-    };
-    document.title = titlesByTab[activeTab];
+    applyTabSeo(activeTab);
   }, [activeTab]);
 
   // Fetch live exchange rates once
@@ -774,6 +752,15 @@ export default function App() {
               </div>
             </motion.div>
 
+            <CuisineSpotlightStrip
+              sections={COUNTRY_SECTIONS}
+              currency={currency}
+              exchangeRates={exchangeRates}
+              onViewDish={handleViewCountryDish}
+              onOpenCountryGallery={(countryId) => navigateToCountries(countryId)}
+              onFilterByTag={handleFilterCountryInCatalog}
+            />
+
             <div className="space-y-8">
               {visibleCountrySections.map((section, idx) => (
                 <div key={section.id}>
@@ -812,9 +799,9 @@ export default function App() {
             />
             {/* Asymmetric Search & Category Strip */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              <div className="lg:col-span-8 rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 shadow-[4px_4px_0_rgba(28,21,18,0.1)] space-y-4">
-                <div className="flex flex-col md:flex-row gap-3">
-                  <div className="relative flex-1">
+              <div className="lg:col-span-8 min-w-0 rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-4 sm:p-5 shadow-[4px_4px_0_rgba(28,21,18,0.1)] space-y-4">
+                <div className="flex flex-col md:flex-row gap-3 min-w-0">
+                  <div className="relative flex-1 min-w-0">
                     <Search
                       size={15}
                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78685B]"
@@ -1201,31 +1188,31 @@ export default function App() {
       </footer>
 
       {/* Mobile Sticky Bottom Navigation */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 bg-[#FAF4E8]/95 backdrop-blur-md border-t border-[#1C1512]/20 z-40 px-2 py-2.5 flex items-center justify-around shadow-lg">
+      <div className="md:hidden fixed bottom-0 inset-x-0 bg-[#FAF4E8]/95 backdrop-blur-md border-t border-[#1C1512]/20 z-40 px-1.5 py-2.5 flex items-center justify-around shadow-lg">
         <button
           type="button"
           onClick={() => setActiveTab('recipes')}
-          className={`flex flex-col items-center gap-1 p-1 ${
+          className={`flex-1 min-w-0 flex flex-col items-center gap-1 p-1 ${
             activeTab === 'recipes' ? 'text-[#B82925] font-bold' : 'text-[#5C4F46]'
           }`}
         >
           <BookOpen size={18} />
-          <span className="font-sans text-[9px] font-bold">Recipes</span>
+          <span className="font-sans text-[10px] font-bold truncate max-w-full">Recipes</span>
         </button>
         <button
           type="button"
           onClick={() => navigateToCountries()}
-          className={`flex flex-col items-center gap-1 p-1 ${
+          className={`flex-1 min-w-0 flex flex-col items-center gap-1 p-1 ${
             activeTab === 'countries' ? 'text-[#B82925] font-bold' : 'text-[#5C4F46]'
           }`}
         >
           <Globe size={18} />
-          <span className="font-sans text-[9px] font-bold">Countries</span>
+          <span className="font-sans text-[10px] font-bold truncate max-w-full">Countries</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('nutricare')}
-          className={`flex flex-col items-center gap-1 p-1 ${
+          className={`flex-1 min-w-0 flex flex-col items-center gap-1 p-1 ${
             activeTab === 'nutricare' ? 'text-[#B82925] font-bold' : 'text-[#5C4F46]'
           }`}
         >
@@ -1233,27 +1220,27 @@ export default function App() {
             size={18}
             className={activeTab === 'nutricare' ? 'text-[#B82925] fill-[#B82925]' : 'text-[#5C4F46]'}
           />
-          <span className="font-sans text-[9px] font-bold">NutriCare</span>
+          <span className="font-sans text-[10px] font-bold truncate max-w-full">NutriCare</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('shopping')}
-          className={`flex flex-col items-center gap-1 p-1 ${
+          className={`flex-1 min-w-0 flex flex-col items-center gap-1 p-1 ${
             activeTab === 'shopping' ? 'text-[#B82925] font-bold' : 'text-[#5C4F46]'
           }`}
         >
           <ShoppingBag size={18} />
-          <span className="font-sans text-[9px] font-bold">Groceries</span>
+          <span className="font-sans text-[10px] font-bold truncate max-w-full">Groceries</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('planner')}
-          className={`flex flex-col items-center gap-1 p-1 ${
+          className={`flex-1 min-w-0 flex flex-col items-center gap-1 p-1 ${
             activeTab === 'planner' ? 'text-[#B82925] font-bold' : 'text-[#5C4F46]'
           }`}
         >
           <Calendar size={18} />
-          <span className="font-sans text-[9px] font-bold">Planner</span>
+          <span className="font-sans text-[10px] font-bold truncate max-w-full">Planner</span>
         </button>
       </div>
 

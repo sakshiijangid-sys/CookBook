@@ -35,6 +35,13 @@ const SUGGESTIONS = [
   'Pepperoni Pizza Slice',
 ];
 
+function parseMacroGrams(raw: string): number {
+  const match = raw.match(/[\d.]+/);
+  if (!match) return 0;
+  const val = Number(match[0]);
+  return Number.isFinite(val) && val > 0 ? val : 0;
+}
+
 export default function NutriCareView({
   savedScans,
   activeNutrition,
@@ -192,9 +199,9 @@ export default function NutriCareView({
                 e.preventDefault();
                 handleAnalyze(mealQuery, false);
               }}
-              className="relative flex items-center gap-2"
+              className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
             >
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78685B]" />
                 <input
                   id="meal-nutrition-search"
@@ -210,7 +217,7 @@ export default function NutriCareView({
               <button
                 type="submit"
                 disabled={loading || !mealQuery.trim()}
-                className="bg-[#B82925] hover:bg-[#1C1512] border-[1.5px] border-[#1C1512] text-[#FFFDF9] py-2.5 px-4 rounded-xl cursor-pointer font-sans font-bold text-xs transition duration-200 disabled:opacity-50 flex items-center gap-1.5 leading-none shrink-0 shadow-[2.5px_2.5px_0_#1C1512]"
+                className="bg-[#B82925] hover:bg-[#1C1512] border-[1.5px] border-[#1C1512] text-[#FFFDF9] py-2.5 px-4 rounded-xl cursor-pointer font-sans font-bold text-xs transition duration-200 disabled:opacity-50 flex items-center justify-center gap-1.5 leading-none shrink-0 shadow-[2.5px_2.5px_0_#1C1512]"
               >
                 {loading ? (
                   <RefreshCw size={13} className="animate-spin text-[#FFFDF9]" />
@@ -224,10 +231,10 @@ export default function NutriCareView({
             </form>
 
             {errorMsg && (
-              <div className="font-sans text-xs text-[#7F1917] bg-[#F9EBE8] border-[1.5px] border-[#B82925]/55 rounded-xl p-3.5 flex items-start justify-between gap-2 leading-relaxed">
-                <div className="flex items-start gap-2">
+              <div className="font-sans text-xs text-[#7F1917] bg-[#F9EBE8] border-[1.5px] border-[#B82925]/55 rounded-xl p-3.5 flex flex-wrap items-start justify-between gap-2 leading-relaxed">
+                <div className="flex items-start gap-2 min-w-0 flex-1">
                   <ShieldAlert size={14} className="shrink-0 mt-0.5 text-[#B82925]" />
-                  <span>{errorMsg}</span>
+                  <span className="break-words">{errorMsg}</span>
                 </div>
                 {lastScannedQuery && (
                   <button
@@ -368,20 +375,56 @@ export default function NutriCareView({
                         Overall density
                       </span>
                     </div>
-                    <div
-                      className={`w-15 h-15 rounded-full border-[3px] flex flex-col items-center justify-center ${
-                        activeNutrition.healthScore >= 80
-                          ? 'border-[#245940] bg-[#EEF4EE] text-[#245940]'
-                          : activeNutrition.healthScore >= 50
-                            ? 'border-[#9A6324] bg-[#F7EADA] text-[#7D4E1A]'
-                            : 'border-[#B82925] bg-[#F9EBE8] text-[#B82925]'
-                      }`}
-                    >
-                      <span className="font-mono tabular-nums text-lg font-bold leading-none">
-                        {activeNutrition.healthScore}
-                      </span>
-                      <span className="font-mono text-[8px] font-bold leading-none uppercase mt-0.5">/100</span>
-                    </div>
+                    {(() => {
+                      const radius = 26;
+                      const circumference = 2 * Math.PI * radius;
+                      const clampedScore = Math.max(0, Math.min(100, activeNutrition.healthScore));
+                      const dashOffset = circumference - (clampedScore / 100) * circumference;
+                      const strokeColor =
+                        clampedScore >= 80 ? '#245940' : clampedScore >= 50 ? '#9A6324' : '#B82925';
+                      const textColor =
+                        clampedScore >= 80
+                          ? 'text-[#245940]'
+                          : clampedScore >= 50
+                            ? 'text-[#7D4E1A]'
+                            : 'text-[#B82925]';
+                      return (
+                        <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                          <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                            <circle
+                              cx="32"
+                              cy="32"
+                              r={radius}
+                              fill="none"
+                              stroke="#EFE7D8"
+                              strokeWidth="5"
+                            />
+                            <motion.circle
+                              key={`${activeNutrition.mealName}-${clampedScore}`}
+                              cx="32"
+                              cy="32"
+                              r={radius}
+                              fill="none"
+                              stroke={strokeColor}
+                              strokeWidth="5"
+                              strokeLinecap="round"
+                              strokeDasharray={circumference}
+                              initial={{ strokeDashoffset: circumference }}
+                              animate={{ strokeDashoffset: dashOffset }}
+                              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                            />
+                          </svg>
+                          <div className={`absolute inset-0 flex flex-col items-center justify-center ${textColor}`}>
+                            <span className="font-mono tabular-nums text-base font-bold leading-none">
+                              {clampedScore}
+                            </span>
+                            <span className="font-mono text-[8px] font-bold leading-none uppercase mt-0.5">
+                              /100
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -395,7 +438,7 @@ export default function NutriCareView({
                       <span className="font-mono text-[9px] uppercase font-bold text-[#78685B] tracking-wider block">
                         Calories
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] truncate block">
+                      <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[#1C1512] break-words leading-tight block">
                         {activeNutrition.calories}
                       </span>
                     </div>
@@ -409,7 +452,7 @@ export default function NutriCareView({
                       <span className="font-mono text-[9px] uppercase font-bold text-[#78685B] tracking-wider block">
                         Carbs
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] truncate block">
+                      <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[#1C1512] break-words leading-tight block">
                         {activeNutrition.carbohydrates}
                       </span>
                     </div>
@@ -423,7 +466,7 @@ export default function NutriCareView({
                       <span className="font-mono text-[9px] uppercase font-bold text-[#78685B] tracking-wider block">
                         Proteins
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] truncate block">
+                      <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[#1C1512] break-words leading-tight block">
                         {activeNutrition.proteins}
                       </span>
                     </div>
@@ -437,12 +480,68 @@ export default function NutriCareView({
                       <span className="font-mono text-[9px] uppercase font-bold text-[#78685B] tracking-wider block">
                         Fats
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] truncate block">
+                      <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[#1C1512] break-words leading-tight block">
                         {activeNutrition.fats}
                       </span>
                     </div>
                   </div>
                 </div>
+
+                {/* Proportional Macro Balance Bar */}
+                {(() => {
+                  const carbs = parseMacroGrams(activeNutrition.carbohydrates);
+                  const protein = parseMacroGrams(activeNutrition.proteins);
+                  const fat = parseMacroGrams(activeNutrition.fats);
+                  const total = carbs + protein + fat;
+                  if (total <= 0) return null;
+                  const carbsPct = Math.round((carbs / total) * 100);
+                  const proteinPct = Math.round((protein / total) * 100);
+                  const fatPct = Math.max(0, 100 - carbsPct - proteinPct);
+                  return (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#5C4F46]">
+                        <span>Macro Balance</span>
+                        <div className="flex items-center gap-3 tabular-nums">
+                          <span className="inline-flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#9A6324]" aria-hidden="true" />
+                            Carbs {carbsPct}%
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#245940]" aria-hidden="true" />
+                            Protein {proteinPct}%
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#B82925]" aria-hidden="true" />
+                            Fat {fatPct}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-[#EFE7D8] border border-[#1C1512]/15">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${carbsPct}%` }}
+                          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                          className="h-full bg-[#9A6324]"
+                          title={`Carbohydrates: ${carbsPct}%`}
+                        />
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${proteinPct}%` }}
+                          transition={{ duration: 0.6, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                          className="h-full bg-[#245940]"
+                          title={`Proteins: ${proteinPct}%`}
+                        />
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${fatPct}%` }}
+                          transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                          className="h-full bg-[#B82925]"
+                          title={`Fats: ${fatPct}%`}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Micronutrients */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
@@ -523,15 +622,15 @@ export default function NutriCareView({
                             key={idx}
                             type="button"
                             onClick={() => handleAnalyze(alt.name, false)}
-                            className="text-left bg-[#FFFDF9] border-[1.5px] border-[#1C1512]/25 rounded-xl p-4 hover:border-[#245940] transition cursor-pointer"
+                            className="text-left min-w-0 bg-[#FFFDF9] border-[1.5px] border-[#1C1512]/25 rounded-xl p-4 hover:border-[#245940] transition cursor-pointer"
                           >
-                            <div className="flex items-center gap-2">
-                              <Check size={13} strokeWidth={2.5} className="text-[#245940] shrink-0" />
-                              <span className="font-editorial text-sm font-bold text-[#1C1512]">
+                            <div className="flex items-start gap-2 min-w-0">
+                              <Check size={13} strokeWidth={2.5} className="text-[#245940] shrink-0 mt-0.5" />
+                              <span className="font-editorial text-sm font-bold text-[#1C1512] break-words">
                                 {alt.name}
                               </span>
                             </div>
-                            <p className="font-sans text-[11px] text-[#4B4039] leading-relaxed mt-1">
+                            <p className="font-sans text-[11px] text-[#4B4039] leading-relaxed mt-1 break-words">
                               {alt.description}
                             </p>
                           </button>

@@ -21,7 +21,17 @@ function RecipeCard({
   const { name, description, image, svgVariant, country, category, prepTime, cookTime, servings, price, tags } = recipe;
   const totalTime = prepTime + cookTime;
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    e.currentTarget.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+  };
+
   return (
+    <div
+      onMouseMove={handleMouseMove}
+      className="h-full [--mx:50%] [--my:50%]"
+    >
     <NotchedDishCard
       id={`recipe-card-${recipe._id}`}
       imageId={`recipe-card-img-${recipe._id}`}
@@ -36,32 +46,42 @@ function RecipeCard({
       outerRadius={22}
       filletRadius={15}
       wrapperClassName="group h-full flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 cursor-pointer"
-      cardClassName="flex flex-1 flex-col h-full bg-[#FFFDF9]"
-      plateClassName="group-hover:scale-105 group-hover:rotate-6"
+      cardClassName="relative flex flex-1 flex-col h-full bg-[#FFFDF9]"
+      plateClassName="group-hover:scale-106 group-hover:rotate-8"
       onClick={() => onSelect(recipe)}
     >
+      {/* Pointer-tracked warm editorial hover sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background:
+            'radial-gradient(280px circle at var(--mx) var(--my), rgba(184, 41, 37, 0.085), transparent 70%)',
+        }}
+      />
+
       {/* Top Header Zone cleared cleanly around the concave corner scoop */}
-      <div className="pl-[96px] pr-5 pt-4 pb-3 min-h-[86px] flex flex-col justify-center bg-[radial-gradient(80%_125%_at_0%_0%,#F6E1DD_0%,#FFFDF9_74%)]">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#B82925] truncate">
+      <div className="relative pl-[96px] pr-4 sm:pr-5 pt-4 pb-3 min-h-[86px] flex flex-col justify-center min-w-0 bg-[radial-gradient(80%_125%_at_0%_0%,#F6E1DD_0%,#FFFDF9_74%)]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 min-w-0">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#B82925] truncate max-w-full">
             {country ? `${country} · ${category}` : category}
           </span>
           <span className="font-mono tabular-nums text-xs font-bold text-[#1C1512] shrink-0">
             {formatPrice(price, currency, exchangeRates)}
           </span>
         </div>
-        <p className="mt-1 font-sans text-[11px] font-medium text-[#5C4F46] truncate tabular-nums">
+        <p className="mt-1 font-sans text-[11px] font-medium text-[#5C4F46] break-words tabular-nums">
           {totalTime}m total · {servings} servings
         </p>
       </div>
 
       {/* Main Card Content */}
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-1">
-        <h3 className="font-editorial text-lg font-bold tracking-tight text-[#1C1512] group-hover:text-[#B82925] transition-colors duration-200 line-clamp-2 leading-snug">
+      <div className="relative flex flex-1 flex-col min-w-0 px-4 sm:px-5 pb-5 pt-1">
+        <h3 className="font-editorial text-base sm:text-lg font-bold tracking-tight text-[#1C1512] group-hover:text-[#B82925] transition-colors duration-200 line-clamp-2 break-words leading-snug">
           {name}
         </h3>
 
-        <p className="mt-1.5 mb-4 h-10 line-clamp-2 font-sans text-xs text-[#4B4039] leading-relaxed">
+        <p className="mt-1.5 mb-4 min-h-[2.5rem] line-clamp-2 break-words font-sans text-xs text-[#4B4039] leading-relaxed">
           {description}
         </p>
 
@@ -108,6 +128,7 @@ function RecipeCard({
         </div>
       </div>
     </NotchedDishCard>
+    </div>
   );
 }
 

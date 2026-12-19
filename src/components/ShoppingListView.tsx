@@ -459,15 +459,15 @@ export default function ShoppingListView({
     <div className="space-y-7 animate-fade-in">
       {/* Swiss Bistro Pantry Header */}
       <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="w-10 h-10 rounded-xl bg-[#FAF4E8] border-[1.5px] border-[#1C1512] flex items-center justify-center text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.15)]">
             <ShoppingBag size={18} />
           </div>
-          <div>
-            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight">
+          <div className="min-w-0 flex-1 basis-[180px]">
+            <h3 className="font-editorial text-lg font-bold text-[#1C1512] leading-tight break-words">
               Consolidated Grocery List
             </h3>
-            <p className="font-sans text-xs text-[#4B4039] mt-0.5">
+            <p className="font-sans text-xs text-[#4B4039] mt-0.5 break-words">
               Quantities roll up automatically from your 7-day meal schedule.
             </p>
           </div>
@@ -492,7 +492,7 @@ export default function ShoppingListView({
             {isCurrencyDropdownOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setIsCurrencyDropdownOpen(false)} />
-                <div className="absolute left-0 mt-2 w-56 rounded-xl border-[1.5px] border-[#1C1512] bg-[#FFFDF9] p-1.5 shadow-[4px_4px_0_rgba(28,21,18,0.16)] z-50 animate-fade-in">
+                <div className="absolute left-0 mt-2 w-56 max-w-[calc(100vw-2.5rem)] rounded-xl border-[1.5px] border-[#1C1512] bg-[#FFFDF9] p-1.5 shadow-[4px_4px_0_rgba(28,21,18,0.16)] z-50 animate-fade-in">
                   <div className="px-3 py-1.5 border-b border-[#1C1512]/12 font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                     Select Currency
                   </div>
@@ -596,6 +596,7 @@ export default function ShoppingListView({
             />
           </div>
 
+          <div className="grid grid-cols-2 sm:contents gap-3 w-full">
           <div className="w-full sm:w-20 space-y-1.5">
             <label
               htmlFor="custom-grocery-amt"
@@ -629,6 +630,7 @@ export default function ShoppingListView({
               className="w-full bg-[#FAF4E8] border-[1.5px] border-[#1C1512]/20 rounded-xl px-2 py-2.5 text-xs text-center text-[#1C1512] focus:outline-none focus:border-[#B82925] focus:bg-[#FFFDF9] transition"
             />
           </div>
+          </div>
 
           <button
             type="submit"
@@ -647,10 +649,10 @@ export default function ShoppingListView({
         )}
 
         {pricingError && (
-          <div className="rounded-xl border-[1.5px] border-[#B82925]/55 bg-[#F9EBE8] px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#7F1917]">
-            <div className="flex items-center gap-2">
-              <AlertCircle size={14} className="shrink-0 text-[#B82925]" />
-              <span>{pricingError}</span>
+          <div className="rounded-xl border-[1.5px] border-[#B82925]/55 bg-[#F9EBE8] px-4 py-3 flex flex-wrap items-start sm:items-center justify-between gap-3 text-xs text-[#7F1917]">
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <AlertCircle size={14} className="shrink-0 mt-0.5 text-[#B82925]" />
+              <span className="break-words">{pricingError}</span>
             </div>
             <button
               type="button"
@@ -676,24 +678,24 @@ export default function ShoppingListView({
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-between bg-gradient-to-r from-[#F9EBE8] via-[#FFFDF9] to-[#FAF4E8] p-5 rounded-2xl border-[1.5px] border-[#1C1512]/80 shadow-[4px_4px_0_rgba(28,21,18,0.1)]"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#F9EBE8] via-[#FFFDF9] to-[#FAF4E8] p-5 rounded-2xl border-[1.5px] border-[#1C1512]/80 shadow-[4px_4px_0_rgba(28,21,18,0.1)]"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="bg-[#FFFDF9] border-[1.5px] border-[#1C1512] p-2.5 rounded-xl text-[#B82925] shrink-0 shadow-[2px_2px_0_rgba(28,21,18,0.12)]">
                     <Tag size={16} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-mono text-[10px] uppercase font-bold text-[#B82925] tracking-wider block">
                       Estimated Basket Cost
                     </span>
-                    <span className="text-xs text-[#4B4039]">
+                    <span className="text-xs text-[#4B4039] break-words block">
                       {totalBasketCost > 0
                         ? 'Estimated total for checked ingredients'
                         : 'Check items below to include them in your basket total'}
                     </span>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right shrink-0">
                   <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider block">
                     Total Est.
                   </span>
@@ -704,14 +706,14 @@ export default function ShoppingListView({
               </motion.div>
             )}
 
-            <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-5 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] space-y-7">
+            <div className="rounded-2xl border-[1.5px] border-[#1C1512]/80 bg-[#FFFDF9] p-4 sm:p-6 shadow-[4px_4px_0_rgba(28,21,18,0.1)] space-y-7">
               {consolidatedIngredients.length > 0 && (
                 <div>
-                  <div className="flex items-baseline justify-between pb-3 border-b border-[#1C1512]/12 mb-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#1C1512]/12 mb-4">
                     <span className="font-editorial text-lg font-bold text-[#1C1512]">
                       Planned Recipe Ingredients
                     </span>
-                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925]">
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925] whitespace-nowrap">
                       {consolidatedIngredients.filter((g) => groceryRecords[g.key]?.checked).length} /{' '}
                       {consolidatedIngredients.length} Checked
                     </span>
@@ -805,7 +807,7 @@ export default function ShoppingListView({
                             </div>
 
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-[#1C1512]/12">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                                   Buy amount:
                                 </span>
@@ -866,7 +868,7 @@ export default function ShoppingListView({
                                           size={12}
                                           className="text-[#78685B] hover:text-[#1C1512] transition"
                                         />
-                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal">
+                                        <div className="absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2 w-48 max-w-[calc(100vw-4rem)] bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal break-words">
                                           {pState.explanation}
                                         </div>
                                       </div>
@@ -901,11 +903,11 @@ export default function ShoppingListView({
 
               {customItems.length > 0 && (
                 <div className="pt-2">
-                  <div className="flex items-baseline justify-between pb-3 border-b border-[#1C1512]/12 mb-4 font-sans">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#1C1512]/12 mb-4 font-sans">
                     <span className="font-editorial text-lg font-bold text-[#1C1512]">
                       Extra Staples ({customItems.length})
                     </span>
-                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925]">
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#B82925] whitespace-nowrap">
                       {customItems.filter((item) => item.checked).length} / {customItems.length} Checked
                     </span>
                   </div>
@@ -976,7 +978,7 @@ export default function ShoppingListView({
                             </div>
 
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-[#1C1512]/12">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-mono text-[10px] uppercase font-bold text-[#78685B] tracking-wider">
                                   Buy amount:
                                 </span>
@@ -1037,7 +1039,7 @@ export default function ShoppingListView({
                                           size={12}
                                           className="text-[#78685B] hover:text-[#1C1512] transition"
                                         />
-                                        <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal">
+                                        <div className="absolute bottom-full left-0 sm:left-auto sm:right-0 mb-2 w-48 max-w-[calc(100vw-4rem)] bg-[#1C1512] text-[#FAF4E8] text-[10px] p-2.5 rounded-xl border border-[#FFFDF9]/15 shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition z-50 font-sans font-normal leading-normal break-words">
                                           {pState.explanation}
                                         </div>
                                       </div>

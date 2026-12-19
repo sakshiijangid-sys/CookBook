@@ -102,14 +102,14 @@ export function CountryDishGallery({
               reversed && "lg:order-2"
             )}
           >
-            <div className="flex items-center justify-between gap-3 border-b-[1.5px] border-[#1C1512]/15 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-[#1C1512]/15 pb-2.5">
               <span
-                className="inline-flex w-fit items-center text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-[#1C1512] border-b-2 pb-1"
+                className="inline-flex w-fit max-w-full items-center text-[11px] sm:text-sm font-bold uppercase tracking-[0.14em] text-[#1C1512] border-b-2 pb-1 break-words"
                 style={{ borderColor: "#B82925" }}
               >
                 {section.eyebrow}
               </span>
-              <span className="font-mono tabular-nums text-[11px] font-bold tracking-[0.14em] text-[#B82925]">
+              <span className="font-mono tabular-nums text-[11px] font-bold tracking-[0.14em] text-[#B82925] shrink-0">
                 {String(current + 1).padStart(2, "0")} / {String(dishCount).padStart(2, "0")}
               </span>
             </div>
@@ -152,10 +152,10 @@ export function CountryDishGallery({
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => onViewRecipe(activeDish)}
-                className="group inline-flex items-center gap-2 rounded-xl border-[1.5px] border-[#1C1512] bg-[#B82925] hover:bg-[#1C1512] text-[#FFFDF9] px-5 py-2.5 text-sm font-bold transition-colors cursor-pointer shadow-[3px_3px_0_#1C1512]"
+                className="group inline-flex max-w-full items-center gap-2 rounded-xl border-[1.5px] border-[#1C1512] bg-[#B82925] hover:bg-[#1C1512] text-[#FFFDF9] px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-[3px_3px_0_#1C1512] text-left"
               >
-                View {activeDish.heroSubtitle} Recipe
-                <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <span className="break-words">View {activeDish.heroSubtitle} Recipe</span>
+                <ArrowRightIcon className="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
               </motion.button>
               <motion.button
                 type="button"
@@ -163,7 +163,7 @@ export function CountryDishGallery({
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 onClick={() => onFilterInCatalog(section.tag)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FFFDF9] hover:bg-[#FAF4E8] text-[#1C1512] border-[1.5px] border-[#1C1512] px-5 py-2.5 text-sm font-bold transition-colors cursor-pointer shadow-[2.5px_2.5px_0_rgba(28,21,18,0.16)]"
+                className="inline-flex max-w-full items-center gap-2 rounded-xl bg-[#FFFDF9] hover:bg-[#FAF4E8] text-[#1C1512] border-[1.5px] border-[#1C1512] px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-[2.5px_2.5px_0_rgba(28,21,18,0.16)] break-words"
               >
                 Browse All {section.country}
               </motion.button>
@@ -286,7 +286,7 @@ export function CountryDishGallery({
                         </div>
                         <span
                           className={cn(
-                            "text-[11px] font-bold truncate max-w-[132px] text-center mt-1 transition-colors",
+                            "text-[11px] font-bold max-w-full px-1 line-clamp-1 text-center mt-1 transition-colors",
                             isActive ? "text-[#B82925]" : "text-[#5C4F46]"
                           )}
                         >

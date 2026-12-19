@@ -1,25 +1,26 @@
 <!doctype html>
-<html lang="en" style="background-color: #f8fafc;">
+<html lang="en" style="background-color: #FAF4E8;">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CookBook – Global Recipes, Meal Planner &amp; NutriCare</title>
     <meta
       name="description"
-      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+      content="Explore 60 iconic world recipes across 10 culinary regions, plan balanced weekly meals, estimate grocery costs in 7 currencies, and analyze nutrition with CookBook."
     />
     <meta
       name="keywords"
-      content="world recipes, global cuisine, weekly meal planner, smart grocery list, nutrition analyzer, CookBook"
+      content="world recipes, global cuisine, weekly meal planner, smart grocery list, nutrition analyzer, multi-currency grocery estimator, CookBook"
     />
     <meta name="author" content="CookBook" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#B82925" />
 
-    <!-- Pleasant App Favicon & Touch Icons -->
+    <!-- App Favicon, Manifest & Touch Icons -->
     <link rel="icon" type="image/jpeg" sizes="512x512" href="/favicon.jpg" />
     <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="512x512" href="/favicon.jpg" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- OpenGraph Social Share Metadata -->
     <meta property="og:type" content="website" />
@@ -28,9 +29,11 @@
     <meta property="og:title" content="CookBook – Global Recipes, Meal Planner &amp; NutriCare" />
     <meta
       property="og:description"
-      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+      content="Explore 60 iconic world recipes across 10 culinary regions, plan balanced weekly meals, estimate grocery costs in 7 currencies, and analyze nutrition with CookBook."
     />
     <meta property="og:image" content="/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
       content="CookBook sunlit culinary table spread with regional dishes, fresh herbs, and open recipe notebook"
@@ -41,7 +44,7 @@
     <meta name="twitter:title" content="CookBook – Global Recipes, Meal Planner &amp; NutriCare" />
     <meta
       name="twitter:description"
-      content="Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook."
+      content="Explore 60 iconic world recipes across 10 culinary regions, plan balanced weekly meals, estimate grocery costs in 7 currencies, and analyze nutrition with CookBook."
     />
     <meta name="twitter:image" content="/og-cover.jpg" />
     <meta
@@ -49,30 +52,69 @@
       content="CookBook sunlit culinary table spread with regional dishes, fresh herbs, and open recipe notebook"
     />
 
-    <!-- Schema.org Structured Data -->
+    <!-- Schema.org Structured Data (@graph) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "CookBook",
-        "applicationCategory": "LifestyleApplication",
-        "operatingSystem": "All",
-        "description": "Explore iconic world recipes, plan balanced weekly meals, estimate grocery costs, and analyze nutrition effortlessly with CookBook.",
-        "featureList": [
-          "Global recipe catalog across 10 culinary regions",
-          "Interactive 7-day weekly meal planner",
-          "Smart consolidated grocery cost estimator",
-          "NutriCare nutrition & allergen analyzer"
-        ],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "CookBook",
+            "description": "Global culinary atlas with 60 regional recipes, a 7-day meal planner, multi-currency grocery estimator, and NutriCare nutrition analyzer."
+          },
+          {
+            "@type": "WebApplication",
+            "name": "CookBook",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript",
+            "description": "Explore 60 iconic world recipes across 10 culinary regions, plan balanced weekly meals, estimate grocery costs in 7 currencies, and analyze nutrition effortlessly with CookBook.",
+            "featureList": [
+              "Global recipe catalog with 60 dishes across 10 culinary regions",
+              "Interactive 7-day weekly meal planner with cross-tab sync",
+              "Smart consolidated grocery estimator across 7 currencies",
+              "NutriCare nutrition, vitamin, mineral, and health score analyzer"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How many cuisines and recipes are included in CookBook?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CookBook features 60 curated dishes across 10 global culinary regions with overhead dish photography, ingredient checklists, and step-by-step instructions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can CookBook convert grocery estimates into local currencies?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Prices are anchored in USD and converted into USD, EUR, GBP, JPY, INR, CAD, and AUD using live exchange rates with resilient offline fallbacks."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does NutriCare analyze a dish?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NutriCare estimates calories, carbohydrates, proteins, fats, key vitamins, minerals, and a 0–100 health score, suggesting wholesome alternatives when dietary concerns are flagged."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
 
-    <!-- Unique Editorial & Body Typography (Fraunces + Bricolage Grotesque + JetBrains Mono) -->
+    <!-- Editorial & Body Typography (Fraunces + Bricolage Grotesque + JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
