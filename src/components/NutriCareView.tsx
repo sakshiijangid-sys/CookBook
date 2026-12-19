@@ -88,9 +88,21 @@ export default function NutriCareView({
         body: JSON.stringify({ mealName: trimmed }),
       });
 
-      const payload = await res.json().catch(() => ({}));
+      const contentType = res.headers.get('content-type') || '';
+      const payload = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
       if (!res.ok) {
-        throw new Error(payload?.error || 'Failed to retrieve nutritional analysis.');
+        const fallback =
+          res.status === 404
+            ? 'Nutrition API endpoint not found on this deployment (HTTP 404). Make sure the /api serverless functions are deployed.'
+            : `Failed to retrieve nutritional analysis (HTTP ${res.status}).`;
+        throw new Error(payload?.error || fallback);
+      }
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Received an unexpected response from the nutrition API. Verify /api/gemini/nutrition is deployed and not rewritten to index.html.'
+        );
       }
 
       const normalized: NutritionData = {

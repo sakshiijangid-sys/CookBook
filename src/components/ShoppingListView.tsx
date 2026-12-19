@@ -209,9 +209,15 @@ export default function ShoppingListView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, quantity, unit }),
       });
-      const data = await res.json().catch(() => ({}));
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
       if (!res.ok) {
-        throw new Error(data?.error || 'Failed to estimate ingredient price.');
+        throw new Error(data?.error || `Failed to estimate ingredient price (HTTP ${res.status}).`);
+      }
+      if (!contentType.includes('application/json')) {
+        throw new Error('Pricing API returned an unexpected response.');
       }
 
       setPrices((prev) => ({
@@ -251,9 +257,15 @@ export default function ShoppingListView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items: itemsToRequest }),
       });
-      const data = await res.json().catch(() => ({}));
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
       if (!res.ok) {
-        throw new Error(data?.error || 'Failed to estimate batch market prices.');
+        throw new Error(data?.error || `Failed to estimate batch market prices (HTTP ${res.status}).`);
+      }
+      if (!contentType.includes('application/json')) {
+        throw new Error('Batch pricing API returned an unexpected response.');
       }
 
       setPrices((prev) => {
